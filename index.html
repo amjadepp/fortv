@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>فور نت تي في | بريميوم</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+    <style>
+        :root {
+            --bg-deep: #0f1014;
+            --bg-surface: #181a20;
+            --bg-glass: rgba(20, 22, 28, 0.85);
+            --primary: #00f2ea;
+            --accent: #ff005c;
+            --text-main: #ffffff;
+            --text-muted: #8f9bb3;
+            --card-radius: 16px;
+            --nav-height: 70px;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --favorite-color: #FFC700;
+        }
+
+        body.light-mode {
+            --bg-deep: #f0f2f5;
+            --bg-surface: #ffffff;
+            --bg-glass: rgba(255, 255, 255, 0.9);
+            --text-main: #1a202c;
+            --text-muted: #718096;
+            --primary: #00b4d8;
+        }
+
+        body.light-mode .glass-header.scrolled {
+            background: rgba(255, 255, 255, 0.85);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        body.light-mode .icon-btn {
+            background: rgba(0,0,0,0.05);
+            color: var(--text-main);
+        }
+        body.light-mode .icon-btn:hover {
+            color: #fff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: 80px;
+            transition: background-color 0.5s ease, color 0.3s ease;
+        }
+
+        .glass-header {
+            position: fixed; top: 0; left: 0; right: 0; height: var(--nav-height);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 5%;
+            z-index: 1000;
+            background: transparent;
+            transition: var(--transition);
+        }
+        .glass-header.scrolled {
+            background: var(--bg-glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .logo-area { display: flex; align-items: center; gap: 10px; }
+        .logo-icon { font-size: 1.5rem; color: var(--primary); }
+        .logo-text { font-weight: 800; font-size: 1.4rem; letter-spacing: -0.5px; color: var(--text-main); }
+
+        .header-actions { display: flex; gap: 15px; align-items: center; }
+        .icon-btn {
+            width: 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: var(--transition);
+            background: rgba(255,255,255,0.05); color: var(--text-main);
+        }
+        .icon-btn:hover { background: var(--primary); color: #fff; transform: translateY(-2px); }
+
+        .hero-wrapper {
+            height: 70vh; min-height: 500px; width: 100%;
+            position: relative; overflow: hidden;
+            mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
+        }
+        .hero-slide {
+            width: 100%; height: 100%; background-size: cover; background-position: center;
+            display: flex; align-items: flex-end; padding-bottom: 80px;
+            position: relative;
+        }
+        .hero-gradient-overlay {
+            position: absolute; inset: 0; z-index: 1;
+            opacity: 0.9;
+            mix-blend-mode: multiply;
+        }
+        .hero-text-shade {
+            position: absolute; inset: 0; z-index: 1;
+            background: linear-gradient(to top, var(--bg-deep) 5%, transparent 60%);
+        }
+
+        .hero-content {
+            position: relative; z-index: 2; padding: 0 5%; width: 100%; max-width: 1200px; margin: 0 auto;
+            transform: translateY(20px); opacity: 0; transition: 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .swiper-slide-active .hero-content { transform: translateY(0); opacity: 1; }
+
+        .hero-tag {
+            display: inline-block; background: var(--accent); color: white;
+            padding: 4px 12px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; margin-bottom: 10px;
+        }
+        .hero-title { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; line-height: 1.1; margin-bottom: 15px; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        .hero-desc { font-size: 1.1rem; color: rgba(255,255,255,0.8); max-width: 600px; margin-bottom: 25px; line-height: 1.6; }
+
+        .btn-primary {
+            background: #fff; color: #000; padding: 12px 35px;
+            border-radius: 30px; font-weight: 700; font-size: 1rem; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 10px;
+            transition: var(--transition); border: none; cursor: pointer;
+        }
+        .btn-primary:hover { transform: scale(1.05); background: var(--primary); color: #fff; }
+
+        .main-container { max-width: 1200px; margin: -50px auto 0; padding: 0 20px; position: relative; z-index: 10; }
+        .section-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; padding: 0 10px; }
+        .section-title { font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+        .section-title i { color: var(--primary); }
+
+        .channel-card {
+            aspect-ratio: 1/1;
+            border-radius: var(--card-radius);
+            overflow: hidden; position: relative; cursor: pointer;
+            background: var(--bg-surface);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: var(--transition);
+            display: flex; flex-direction: column;
+        }
+        body.light-mode .channel-card { border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+
+        .channel-card:hover { transform: scale(1.03) translateY(-5px); z-index: 5; box-shadow: 0 15px 30px rgba(0,0,0,0.2); }
+
+        .card-img-container { width: 100%; flex-grow: 1; overflow: hidden; background-color: #000; }
+        .card-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .channel-card:hover .card-img { transform: scale(1.1); }
+
+        .card-info { padding: 12px; text-align: center; }
+        .card-title { font-weight: bold; font-size: 0.9rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .favorite-btn { position: absolute; top: 10px; left: 10px; z-index: 3; font-size: 1.2rem; color: rgba(255,255,255,0.8); cursor: pointer; text-shadow: 0 1px 4px rgba(0,0,0,0.5); transition: color 0.2s ease, transform 0.2s ease; }
+        .favorite-btn:hover { transform: scale(1.2); }
+        .favorite-btn.favorite { color: var(--favorite-color); }
+        .delete-recent-btn { position: absolute; top: 10px; right: 10px; z-index: 4; font-size: 0.9rem; color: rgba(255,255,255,0.7); background-color: rgba(0,0,0,0.5); width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; }
+        .delete-recent-btn:hover { background-color: var(--accent); color: white; transform: scale(1.1); }
+
+        #watch-page {
+            padding-top: 80px; min-height: 100vh;
+            display: none; animation: fadeIn 0.5s ease;
+        }
+        .player-container { max-width: 850px; margin: 0 auto; padding: 20px; position: relative; }
+
+        .video-wrapper {
+            position: relative; border-radius: 20px; overflow: hidden;
+            background: #000; box-shadow: 0 20px 50px rgba(0,0,0,0.5); z-index: 2; aspect-ratio: 16/9;
+            transition: box-shadow 0.4s ease;
+        }
+
+        .player-info { margin-top: 30px; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 20px; }
+
+        .player-controls button {
+            background-color: var(--bg-surface); color: var(--text-main); border: 1px solid rgba(255,255,255,0.1);
+            padding: 8px 15px; border-radius: 8px; font-family: 'Tajawal', sans-serif;
+            cursor: pointer; font-size: 0.9rem; transition: all 0.2s ease;
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+        .player-controls button:hover {
+            background-color: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        body.light-mode .player-controls button {
+            background: #f0f2f5;
+            border-color: #e2e8f0;
+        }
+
+        .dock-nav {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: rgba(20, 22, 28, 0.8); backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 10px 25px; border-radius: 50px;
+            display: flex; gap: 30px; z-index: 2000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: transform 0.4s ease;
+        }
+        body.light-mode .dock-nav {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .dock-item {
+            display: flex; flex-direction: column; align-items: center;
+            color: var(--text-muted); cursor: pointer; font-size: 0.8rem; gap: 5px;
+            transition: 0.3s; position: relative;
+        }
+        .dock-item:hover i, .dock-item.active i { transform: translateY(-5px); color: var(--primary); }
+        .dock-item.active::after {
+            content: ''; position: absolute; bottom: -5px; width: 5px; height: 5px;
+            background: var(--primary); border-radius: 50%;
+        }
+
+        .search-overlay {
+            position: fixed; inset: 0; background: var(--bg-deep); z-index: 3000;
+            display: flex; flex-direction: column; padding: 100px 20px;
+            opacity: 0; pointer-events: none; transition: 0.3s;
+        }
+        .search-overlay.visible { opacity: 1; pointer-events: auto; }
+        .search-input-lg {
+            background: transparent; border: none; border-bottom: 2px solid var(--text-muted);
+            color: var(--text-main); font-size: 2rem; width: 100%; max-width: 800px; margin: 0 auto 40px;
+            padding: 10px; font-family: 'Tajawal'; text-align: center;
+        }
+        .search-input-lg:focus { border-color: var(--primary); }
+        .close-search { position: absolute; top: 30px; left: 30px; font-size: 2rem; cursor: pointer; color: var(--text-main); }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+        }
+        
+        #fav-grid.content-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .fav-list-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: var(--bg-surface);
+            padding: 12px;
+            border-radius: 12px;
+            transition: var(--transition);
+            border: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+        }
+        .fav-list-item-clickable {
+             cursor: pointer;
+             flex-grow: 1;
+             display: flex;
+             align-items: center;
+             gap: 20px;
+        }
+        .fav-list-item:hover {
+            background: var(--primary);
+            color: #fff;
+            transform: scale(1.02);
+        }
+        body.light-mode .fav-list-item {
+            border: 1px solid rgba(0,0,0,0.08);
+        }
+        .fav-list-item .favorite-btn {
+            position: static;
+            font-size: 1.5rem;
+            margin-left: 10px;
+            text-shadow: none;
+            order: 3;
+        }
+         body.light-mode .fav-list-item:hover .search-result-title {
+            color: #fff;
+        }
+        
+        #search-results {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .search-result-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: var(--bg-surface);
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .search-result-item:hover {
+            background: var(--primary);
+            color: #fff;
+            transform: scale(1.02);
+        }
+        body.light-mode .search-result-item {
+            border: 1px solid rgba(0,0,0,0.08);
+        }
+        .search-result-img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+        .search-result-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+        body.light-mode .search-result-item:hover .search-result-title {
+            color: #fff;
+        }
+
+        #cinema-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1001;
+            opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+        }
+        body.cinema-mode-active #cinema-overlay { opacity: 1; pointer-events: auto; }
+        body.cinema-mode-active { overflow: hidden; }
+        body.cinema-mode-active .video-wrapper {
+            z-index: 1002;
+            box-shadow: 0 0 50px rgba(250, 135, 28, 0.6);
+        }
+        
+        body.neon-mode-active .video-wrapper {
+            box-shadow: 0 0 40px var(--primary), 0 0 80px var(--primary);
+        }
+
+        .floating-back-btn {
+            position: fixed;
+            bottom: 25px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            z-index: 2010;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .floating-back-btn.visible {
+            display: flex;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.2rem; }
+            .dock-nav { width: 90%; justify-content: space-around; bottom: 15px; }
+            .floating-back-btn { bottom: 85px; left: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="glass-header" id="main-header">
+        <div class="header-actions">
+             <div class="icon-btn" id="theme-toggle"><i class="fas fa-moon"></i></div>
+        </div>
+        <div class="logo-area">
+            <i class="fas fa-play-circle logo-icon"></i>
+            <span class="logo-text">FORNET TV</span>
+        </div>
+        <div class="header-actions">
+            <div class="icon-btn" id="search-trigger"><i class="fas fa-search"></i></div>
+        </div>
+    </header>
+
+    <div id="search-overlay" class="search-overlay">
+        <i class="fas fa-times close-search" id="close-search"></i>
+        <input type="text" class="search-input-lg" id="search-input" placeholder="ابحث عن قناتك..." autocomplete="off">
+        <div id="search-results" style="max-width: 800px; margin: 0 auto; width: 100%;"></div>
+    </div>
+
+    <main id="app-container">
+        <div id="home-view">
+            <div class="hero-wrapper swiper" id="hero-swiper">
+                <div class="swiper-wrapper" id="hero-wrapper-container"></div>
+                <div class="swiper-pagination"></div>
+            </div>
+            <div class="main-container" id="categories-container"></div>
+        </div>
+
+        <div id="favorites-view" class="hidden main-container" style="padding-top: 100px;">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fas fa-heart"></i> المفضلة</h2>
+            </div>
+            <div id="fav-grid" class="content-grid"></div>
+        </div>
+
+        <div id="watch-page">
+            <div class="player-container">
+                <div class="video-wrapper">
+                    <iframe id="player-frame" width="100%" height="100%" frameborder="0" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+                </div>
+                <div class="player-info">
+                    <div class="info-left">
+                        <h1 id="channel-title" style="font-size: 1.8rem;">اسم القناة</h1>
+                        <p id="channel-desc" style="color: var(--text-muted); margin-top: 5px;"></p>
+                    </div>
+                    <div class="player-controls">
+                        <button id="neon-mode-toggle"><i class="fas fa-lightbulb"></i> <span>وضع النيون</span></button>
+                        <button id="cinema-mode-toggle"><i class="fas fa-film"></i> <span>الوضع السينمائي</span></button>
+                    </div>
+                </div>
+                <div style="margin-top: 40px;">
+                    <h3 style="margin-bottom: 20px; font-size: 1.2rem; border-bottom: 2px solid var(--primary); display: inline-block; padding-bottom: 5px;">قنوات مشابهة</h3>
+                    <div class="swiper related-swiper">
+                        <div class="swiper-wrapper" id="related-channels"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="cinema-overlay"></div>
+    <div id="floating-back-btn" class="floating-back-btn">
+        <i class="fas fa-arrow-left"></i>
+    </div>
+
+    <nav class="dock-nav">
+        <div class="dock-item active" data-target="home">
+            <i class="fas fa-home"></i> <span>الرئيسية</span>
+        </div>
+        <div class="dock-item" data-target="favorites">
+            <i class="fas fa-heart"></i> <span>المفضلة</span>
+        </div>
+        <div class="dock-item" id="nav-search">
+            <i class="fas fa-search"></i> <span>بحث</span>
+        </div>
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script>
+        const allChannels = [
+            { id: 'bein-1', name: "beIN SPORTS 1", url: "https://example.com/stream", logo: "img/bein1.WEBP", category: 'bein', details: "قناة رياضية ضمن باقة بي إن سبورتس." },
+            { id: 'bein-2', name: "beIN SPORTS 2", url: "https://example.com/stream", logo: "img/bein2.WEBP", category: 'bein', details: "قناة رياضية ضمن باقة بي إن سبورتس." },
+            { id: 'bein-3', name: "beIN SPORTS 3", url: "https://example.com/stream", logo: "img/bein3.WEBP", category: 'bein', details: "قناة رياضية ضمن باقة بي إن سبورتس." },
+            { id: 'bein-4', name: "beIN SPORTS 4", url: "https://example.com/stream", logo: "img/bein4.WEBP", category: 'bein', details: "قناة رياضية ضمن باقة بي إن سبورتس." },
+            { id: 'bein-5', name: "beIN SPORTS 5", url: "https://example.com/stream", logo: "img/bein5.WEBP", category: 'bein', details: "قناة رياضية ضمن باقة بي إن سبورتس." },
+            { id: 'bein-6', name: "beIN SPORTS 6", url: "https://example.com/stream", logo: "img/bein6.WEBP", category: 'bein', details: "قناة رياضية ضمن باقة بي إن سبورتس." },
+            { id: 'bein-7', name: "beIN SPORTS 7", url: "https://example.com/stream", logo: "img/bein7.WEBP", category: 'bein', details: "قناة رياضية ضمن باقة بي إن سبورتس." },
+            { id: 'bein-8', name: "beIN SPORTS 8", url: "https://example.com/stream", logo: "img/bein8.WEBP", category: 'bein', details: "قناة رياضية ضمن باقة بي إن سبورتس." },
+            { id: 'bein-9', name: "beIN SPORTS 9", url: "https://example.com/stream", logo: "img/bein9.WEBP", category: 'bein', details: "قناة رياضية ضمن باقة بي إن سبورتس." },
+            { id: 'ssc-1', name: "SSC 1 HD", url: "https://example.com/stream", logo: "img/ssc1.WEBP", category: 'ssc', details: "مجموعة قنوات رياضية سعودية تنقل البطولات الكبرى." },
+            { id: 'ssc-2', name: "SSC 2 HD", url: "https://example.com/stream", logo: "img/ssc2.WEBP", category: 'ssc', details: "مجموعة قنوات رياضية سعودية تنقل البطولات الكبرى." },
+            { id: 'ssc-3', name: "SSC 3 HD", url: "https://example.com/stream", logo: "img/ssc3.WEBP", category: 'ssc', details: "مجموعة قنوات رياضية سعودية تنقل البطولات الكبرى." },
+            { id: 'ssc-4', name: "SSC 4 HD", url: "https://example.com/stream", logo: "img/ssc4.WEBP", category: 'ssc', details: "مجموعة قنوات رياضية سعودية تنقل البطولات الكبرى." },
+            { id: 'ssc-5', name: "SSC 5 HD", url: "https://example.com/stream", logo: "img/ssc5.WEBP", category: 'ssc', details: "مجموعة قنوات رياضية سعودية تنقل البطولات الكبرى." },
+            { id: 'ssc-extra-1', name: "SSC EXTRA 1 HD", url: "https://example.com/stream", logo: "img/sscex1.WEBP", category: 'ssc', details: "مجموعة قنوات رياضية سعودية تنقل البطولات الكبرى." },
+            { id: 'ssc-extra-2', name: "SSC EXTRA 2 HD", url: "https://example.com/stream", logo: "img/sscex2.WEBP", category: 'ssc', details: "مجموعة قنوات رياضية سعودية تنقل البطولات الكبرى." },
+            { id: 'ssc-extra-3', name: "SSC EXTRA 3 HD", url: "https://example.com/stream", logo: "img/sscex3.WEBP", category: 'ssc', details: "مجموعة قنوات رياضية سعودية تنقل البطولات الكبرى." },
+            { id: 'ad-premium-1', name: "أبوظبي بريميوم 1", url: "https://example.com/stream", logo: "img/ad1.WEBP", category: 'ad-sports', details: "قناة رياضية بريميوم من أبوظبي." },
+            { id: 'ad-premium-2', name: "أبوظبي بريميوم 2", url: "https://example.com/stream", logo: "img/ad2.WEBP", category: 'ad-sports', details: "قناة رياضية بريميوم من أبوظبي." },
+            { id: 'mbc-1', name: "MBC 1", url: "https://www.qanwatlive.com/2024/12/MBC-1-Live.html", logo: "img/mbc1.WEBP", category: 'mbc', details: "القناة العامة الأولى ضمن مجموعة MBC، تقدم برامج منوعة." },
+            { id: 'mbc-2', name: "MBC 2", url: "https://example.com/stream", logo: "img/mbc2.WEBP", category: 'mbc', details: "أشهر قناة متخصصة في عرض أفلام الأكشن والإثارة." },
+            { id: 'mbc-4', name: "MBC 4", url: "https://example.com/stream", logo: "img/mbc4.WEBP", category: 'mbc', details: "قناة ترفيهية موجهة للمرأة والأسرة العربية." },
+            { id: 'mbc-5', name: "MBC 5", url: "https://example.com/stream", logo: "img/mbc5.WEBP", category: 'mbc', details: "قناة موجهة للجمهور في المغرب العربي." },
+            { id: 'mbc-max', name: "MBC Max", url: "https://example.com/stream", logo: "img/mbcmax.WEBP", category: 'mbc', details: "قناة متخصصة في عرض الأفلام الأجنبية الحديثة." },
+            { id: 'mbc-bollywood', name: "MBC Bollywood", url: "https://example.com/stream", logo: "img/mbcbollywood.WEBP", category: 'mbc', details: "قناة متخصصة في عرض الأفلام والمسلسلات الهندية." },
+            { id: 'mbc-drama', name: "MBC دراما", url: "https://example.com/stream", logo: "img/mbcdrama.WEBP", category: 'mbc', details: "قناة متخصصة في عرض المسلسلات العربية والخليجية." },
+            { id: 'mbc-masr', name: "MBC مصر", url: "https://example.com/stream", logo: "img/mbcmasr.WEBP", category: 'mbc', details: "قناة موجهة للجمهور المصري تقدم برامج ومسلسلات." },
+            { id: 'mbc-iraq', name: "MBC العراق", url: "https://example.com/stream", logo: "img/mbciraq.WEBP", category: 'mbc', details: "نسخة موجهة من MBC للجمهور العراقي ببرامج ومسلسلات محلية." },
+            { id: 'al-jazeera', name: "الجزيرة", url: "https://example.com/stream", logo: "img/aljazeera.WEBP", category: 'news', details: "قناة إخبارية عالمية تقدم تغطية على مدار الساعة للأحداث العالمية." },
+            { id: 'spacetoon', name: "سبيس تون", url: "https://example.com/stream", logo: "img/spacetoon.WEBP", category: 'kids', details: "قناة شباب المستقبل التي تعرض أروع أعمال الأنيميشن والكرتون." },
+            { id: 'cn-arabic', name: "كرتون نتورك", url: "https://example.com/stream", logo: "img/cnarabic.WEBP", category: 'kids', details: "قناة الأطفال الشهيرة بالنسخة العربية، تقدم أفضل برامج الكرتون." },
+            { id: 'majid', name: "قناة ماجد", url: "https://example.com/stream", logo: "img/majidKids.WEBP", category: 'kids', details: "قناة إماراتية تقدم محتوى ترفيهي وتعليمي للأطفال." },
+            { id: 'baraem', name: "براعم", url: "https://example.com/stream", logo: "img/baraaem.WEBP", category: 'kids', details: "قناة موجهة للأطفال في سن ما قبل المدرسة." },
+            { id: 'mbc-3', name: "MBC 3", url: "https://example.com/stream", logo: "img/mbc3.WEBP", category: 'kids', details: "قناة الأطفال الرائدة، تقدم مزيجًا من البرامج التعليمية والترفيهية والرسوم المتحركة." },
+            { id: 'rotana-kids', name: "روتانا كيدز", url: "https://example.com/stream", logo: "img/rotanakids.WEBP", category: 'kids', details: "قناة من مجموعة روتانا مخصصة لبرامج الأطفال." }
+        ];
+
+        const heroSlidesData = [
+            {
+                channelId: 'bein-1',
+                title: 'أقوى البطولات الأوروبية',
+                description: 'تابع دوري أبطال أوروبا والدوريات الكبرى حصرياً على قنوات beIN SPORTS.',
+                bgImage: 'img/PP.WEBP',
+                gradient: 'linear-gradient(to top, #4b0082, transparent)'
+            },
+            {
+                channelId: 'cn-arabic',
+                title: 'عالم من المرح للأطفال',
+                description: 'استمتع بأحدث حلقات وبرامج كرتون نتورك بالعربية، مغامرات شيقة وشخصيات محبوبة.',
+                bgImage: 'img/P.WEBP',
+                gradient: 'linear-gradient(to top, #00a4e4, transparent)'
+            },
+            {
+                channelId: 'mbc-1',
+                title: 'أقوى المسلسلات والبرامج',
+                description: 'تابع كل جديد من المسلسلات العربية والبرامج الترفيهية الحصرية على قناة MBC 1.',
+                bgImage: 'img/PPP.WEBP',
+                gradient: 'linear-gradient(to top, #8e44ad, transparent)'
+            }
+        ];
+
+        // --- تم تعديل ترتيب الأقسام هنا ---
+        const categories = [
+            { id: 'mbc', title: 'قنوات MBC', icon: 'fas fa-tv' },
+            { id: 'bein', title: 'قنوات beIN SPORTS', icon: 'fas fa-futbol' },
+            { id: 'ssc', title: 'قنوات SSC', icon: 'fas fa-futbol' },
+            { id: 'ad-sports', title: 'قنوات أبوظبي الرياضية', icon: 'fas fa-futbol' },
+            { id: 'kids', title: 'قسم الأطفال', icon: 'fas fa-cubes' },
+            { id: 'news', title: 'القنوات الإخبارية', icon: 'fas fa-newspaper' }
+        ];
+
+        let favoriteChannels = JSON.parse(localStorage.getItem('favoriteChannels_v2')) || [];
+        let recentlyWatched = JSON.parse(localStorage.getItem('recentlyWatched_v2')) || [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderHero();
+            renderHomePageContent();
+            setupEventListeners();
+            setupSearch();
+
+            window.addEventListener('scroll', () => {
+                const header = document.getElementById('main-header');
+                header.classList.toggle('scrolled', window.scrollY > 50);
+            });
+        });
+
+        function renderHero() {
+            const wrapper = document.getElementById('hero-wrapper-container');
+            wrapper.innerHTML = heroSlidesData.map(slide => {
+                const channel = allChannels.find(c => c.id === slide.channelId);
+                if (!channel) return '';
+                return `
+                <div class="swiper-slide">
+                    <div class="hero-slide" style="background-image: url('${slide.bgImage}')">
+                        <div class="hero-gradient-overlay" style="background: ${slide.gradient}"></div>
+                        <div class="hero-text-shade"></div>
+                        <div class="hero-content">
+                            <span class="hero-tag">مميز</span>
+                            <h1 class="hero-title">${slide.title}</h1>
+                            <p class="hero-desc">${slide.description}</p>
+                            <button class="btn-primary" data-id="${channel.id}">
+                                <i class="fas fa-play"></i> مشاهدة
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            new Swiper('#hero-swiper', {
+                loop: true, autoplay: { delay: 4000 }, effect: 'fade', speed: 1000,
+                pagination: { el: '.swiper-pagination', clickable: true }
+            });
+        }
+
+        function renderHomePageContent() {
+            const container = document.getElementById('categories-container');
+            container.innerHTML = '';
+
+            const recentChannelsData = recentlyWatched.map(id => allChannels.find(c => c.id === id)).filter(Boolean);
+            if (recentChannelsData.length > 0) {
+                container.innerHTML += createSliderSection('آخر المشاهدات', 'fas fa-history', recentChannelsData, 'recently-watched');
+            }
+
+            const favsData = allChannels.filter(c => favoriteChannels.includes(c.id));
+            if (favsData.length > 0) {
+                container.innerHTML += createSliderSection('قنواتي المفضلة', 'fas fa-heart', favsData, 'favorites');
+            }
+
+            categories.forEach(cat => {
+                const channels = allChannels.filter(c => c.category === cat.id);
+                if (channels.length > 0) {
+                    container.innerHTML += createSliderSection(cat.title, cat.icon, channels, cat.id);
+                }
+            });
+
+            document.querySelectorAll('.category-slider').forEach(slider => {
+                new Swiper(slider, {
+                    slidesPerView: 2.2, spaceBetween: 15,
+                    breakpoints: { 640: { slidesPerView: 3.5 }, 1024: { slidesPerView: 5.5 }, 1400: { slidesPerView: 6.5 } }
+                });
+            });
+        }
+
+        function createSliderSection(title, icon, channels, sectionId) {
+            return `
+                <div style="margin-bottom: 40px;">
+                    <div class="section-header"><h3 class="section-title"><i class="${icon}"></i> ${title}</h3></div>
+                    <div class="swiper category-slider" style="overflow:visible;">
+                        <div class="swiper-wrapper">
+                            ${channels.map(ch => createCardHTML(ch, sectionId)).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderFavoritesPage() {
+            const container = document.getElementById('fav-grid');
+            const favsData = allChannels.filter(c => favoriteChannels.includes(c.id));
+            if(favsData.length > 0) {
+                container.innerHTML = favsData.map(ch => createFavoriteItemHTML(ch)).join('');
+            } else {
+                container.innerHTML = '<p style="color: var(--text-muted); text-align: center;">قائمة المفضلة فارغة حالياً.</p>';
+            }
+        }
+
+        function createCardHTML(channel, sectionId = '') {
+            const isRecent = sectionId === 'recently-watched';
+            const isFavorite = favoriteChannels.includes(channel.id);
+            const deleteBtn = isRecent ? `<i class="delete-recent-btn fas fa-times"></i>` : '';
+            const cardClass = sectionId === 'fav-page-item' ? '' : 'swiper-slide';
+
+            return `
+                <div class="${cardClass}">
+                    <div class="channel-card" data-id="${channel.id}">
+                        ${deleteBtn}
+                        <i class="favorite-btn fas fa-heart ${isFavorite ? 'favorite' : ''}"></i>
+                        <div class="card-img-container">
+                            <img src="${channel.logo}" class="card-img" loading="lazy" alt="${channel.name}">
+                        </div>
+                        <div class="card-info">
+                           <h4 class="card-title">${channel.name}</h4>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function createSearchResultItemHTML(channel) {
+            return `
+                <div class="search-result-item" data-id="${channel.id}">
+                    <img src="${channel.logo}" class="search-result-img" alt="${channel.name}">
+                    <div class="search-result-info">
+                        <h4 class="search-result-title">${channel.name}</h4>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function createFavoriteItemHTML(channel) {
+             const isFavorite = favoriteChannels.includes(channel.id);
+             return `
+                <div class="fav-list-item" data-id="${channel.id}">
+                    <div class="fav-list-item-clickable">
+                        <img src="${channel.logo}" class="search-result-img" alt="${channel.name}">
+                        <div class="search-result-info">
+                            <h4 class="search-result-title">${channel.name}</h4>
+                        </div>
+                    </div>
+                    <i class="favorite-btn fas fa-heart ${isFavorite ? 'favorite' : ''}"></i>
+                </div>
+            `;
+        }
+
+        function playChannel(id) {
+            const channel = allChannels.find(c => c.id === id);
+            if (!channel) return;
+
+            updateRecentlyWatched(id);
+
+            document.getElementById('player-frame').src = channel.url || 'about:blank';
+            document.getElementById('channel-title').innerText = channel.name;
+            document.getElementById('channel-desc').innerText = channel.details;
+
+            const related = allChannels.filter(c => c.category === channel.category && c.id !== id);
+            document.getElementById('related-channels').innerHTML = related.map(c => createCardHTML(c)).join('');
+            new Swiper('.related-swiper', { slidesPerView: 2.2, spaceBetween: 15, breakpoints: {768: {slidesPerView: 4.5}} });
+
+            showView('watch');
+        }
+
+        function showView(viewName) {
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('favorites-view').classList.add('hidden');
+            document.getElementById('watch-page').style.display = 'none';
+
+            const nav = document.querySelector('.dock-nav');
+            const header = document.getElementById('main-header');
+            const backBtn = document.getElementById('floating-back-btn');
+
+            if (viewName === 'watch') {
+                document.getElementById('watch-page').style.display = 'block';
+                nav.style.transform = 'translate(-50%, 200%)';
+                header.style.transform = 'translateY(-100%)';
+                backBtn.classList.add('visible');
+                window.scrollTo(0,0);
+            } else {
+                document.getElementById(viewName + '-view').classList.remove('hidden');
+                nav.style.transform = 'translate(-50%, 0)';
+                header.style.transform = 'translateY(0)';
+                backBtn.classList.remove('visible');
+                document.getElementById('player-frame').src = 'about:blank';
+                document.body.classList.remove('cinema-mode-active', 'neon-mode-active');
+            }
+        }
+
+        function toggleFavorite(channelId) {
+            const index = favoriteChannels.indexOf(channelId);
+            if (index > -1) {
+                favoriteChannels.splice(index, 1);
+            } else {
+                favoriteChannels.push(channelId);
+            }
+            localStorage.setItem('favoriteChannels_v2', JSON.stringify(favoriteChannels));
+
+            const homeViewIsHidden = document.getElementById('home-view').classList.contains('hidden');
+            const favViewIsHidden = document.getElementById('favorites-view').classList.contains('hidden');
+
+            if (!favViewIsHidden) {
+                 renderFavoritesPage();
+            }
+            if(!homeViewIsHidden){
+                 renderHomePageContent();
+            }
+        }
+
+        function updateRecentlyWatched(channelId) {
+            recentlyWatched = recentlyWatched.filter(id => id !== channelId);
+            recentlyWatched.unshift(channelId);
+            if (recentlyWatched.length > 10) recentlyWatched.pop();
+            localStorage.setItem('recentlyWatched_v2', JSON.stringify(recentlyWatched));
+        }
+
+        function setupEventListeners() {
+            document.body.addEventListener('click', e => {
+                const card = e.target.closest('.channel-card');
+                const favListItem = e.target.closest('.fav-list-item');
+
+                if (e.target.matches('.favorite-btn')) {
+                    e.stopPropagation();
+                    const channelContainer = e.target.closest('[data-id]');
+                    if (channelContainer) {
+                        toggleFavorite(channelContainer.dataset.id);
+                    }
+                    return;
+                }
+
+                if (e.target.closest('.delete-recent-btn')) {
+                    e.stopPropagation();
+                    const channelId = card.dataset.id;
+                    recentlyWatched = recentlyWatched.filter(id => id !== channelId);
+                    localStorage.setItem('recentlyWatched_v2', JSON.stringify(recentlyWatched));
+                    renderHomePageContent();
+                    return;
+                }
+
+                if (card) {
+                    playChannel(card.dataset.id);
+                } else if (favListItem && e.target.closest('.fav-list-item-clickable')) {
+                    playChannel(favListItem.dataset.id);
+                }
+
+                const heroButton = e.target.closest('.btn-primary');
+                if (heroButton) {
+                    playChannel(heroButton.dataset.id);
+                }
+            });
+
+            document.getElementById('floating-back-btn').addEventListener('click', () => {
+                 const activeTab = document.querySelector('.dock-item.active').dataset.target;
+                 showView(activeTab);
+            });
+
+            document.getElementById('neon-mode-toggle').addEventListener('click', () => {
+                document.body.classList.toggle('neon-mode-active');
+            });
+
+            document.getElementById('cinema-mode-toggle').addEventListener('click', () => {
+                document.body.classList.toggle('cinema-mode-active');
+            });
+
+            document.getElementById('cinema-overlay').addEventListener('click', () => {
+                document.body.classList.remove('cinema-mode-active');
+            });
+
+            document.querySelectorAll('.dock-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    if(!this.dataset.target) return;
+                    document.querySelectorAll('.dock-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    showView(this.dataset.target);
+                    if(this.dataset.target === 'favorites') renderFavoritesPage();
+                });
+            });
+
+            document.getElementById('nav-search').addEventListener('click', () => {
+                document.getElementById('search-trigger').click();
+            });
+
+            document.getElementById('theme-toggle').addEventListener('click', () => {
+                document.body.classList.toggle('light-mode');
+                const icon = document.querySelector('#theme-toggle i');
+                icon.classList.toggle('fa-sun');
+                icon.classList.toggle('fa-moon');
+            });
+        }
+
+        function setupSearch() {
+            const overlay = document.getElementById('search-overlay');
+            const input = document.getElementById('search-input');
+            const resultsContainer = document.getElementById('search-results');
+
+            document.getElementById('search-trigger').addEventListener('click', () => {
+                overlay.classList.add('visible');
+                setTimeout(() => input.focus(), 300);
+            });
+
+            document.getElementById('close-search').addEventListener('click', () => {
+                overlay.classList.remove('visible');
+                input.value = '';
+                resultsContainer.innerHTML = '';
+            });
+
+            input.addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase().trim();
+                if (term.length < 2) {
+                    resultsContainer.innerHTML = '';
+                    return;
+                }
+
+                const matched = allChannels.filter(c => c.name.toLowerCase().includes(term));
+                resultsContainer.innerHTML = matched.map(ch => createSearchResultItemHTML(ch)).join('');
+            });
+
+            resultsContainer.addEventListener('click', e => {
+                 const item = e.target.closest('.search-result-item');
+                 if(item){
+                     playChannel(item.dataset.id);
+                     document.getElementById('close-search').click();
+                 }
+            });
+        }
+    </script>
+</body>
+</html>
